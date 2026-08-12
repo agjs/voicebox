@@ -1,6 +1,25 @@
 import pytest
 from voicebox.config import load_settings
-from voicebox.tts import TtsEngine, split_sentences
+from voicebox.tts import TtsEngine, onnx_providers, split_sentences
+
+
+def test_cpu_device_uses_cpu_provider_only():
+    assert onnx_providers("cpu") == ["CPUExecutionProvider"]
+
+
+def test_cuda_device_prefers_cuda_but_keeps_cpu_fallback():
+    # CPU must stay last: a CUDA build on a host with no usable GPU should
+    # degrade to CPU synthesis rather than fail to start.
+    assert onnx_providers("cuda", ["CUDAExecutionProvider", "CPUExecutionProvider"]) == [
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider",
+    ]
+
+
+def test_cuda_device_without_cuda_provider_falls_back_to_cpu():
+    # The CPU onnxruntime wheel installed instead of onnxruntime-gpu: requesting
+    # a provider that is not registered raises, so it must not be requested.
+    assert onnx_providers("cuda", ["CPUExecutionProvider"]) == ["CPUExecutionProvider"]
 
 
 def test_split_sentences():

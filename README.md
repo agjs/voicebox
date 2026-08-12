@@ -222,11 +222,36 @@ threads past the cgroup CPU limit usually adds latency rather than removing it.
 If latency varies under load, give voicebox priority over heavier background
 services and watch for sustained frequency drops.
 
-### Optional CUDA image (STT GPU)
+### Optional CUDA image (GPU STT **and** TTS)
 
 Default path stays CPU: `Dockerfile`, `docker compose up`, and GHCR tags without a
-suffix are unchanged. For GPU STT (faster-whisper float16; Piper/Kokoro TTS still
-CPU), use the optional image:
+suffix are unchanged. The `-cuda` image differs in three ways:
+
+| | CPU image | `-cuda` image |
+|---|---|---|
+| STT compute | int8 | float16 |
+| STT model | `faster-distil-whisper-small.en` | **`faster-whisper-large-v3`** |
+| TTS (Kokoro) | CPU | CUDA via `onnxruntime-gpu` |
+
+`large-v3` is baked in at build time because a GPU removes the reason to ship a
+small distilled model. It is substantially better on proper nouns, technical
+vocabulary and accented speech — and it is **multilingual**, where
+`distil-small.en` is English-only and turns other languages into English-shaped
+nonsense.
+
+Because the runtime sets `HF_HUB_OFFLINE=1`, only the baked model is available:
+overriding `VOICEBOX_STT_MODEL` at `docker run` fails at startup with the model
+missing from the cache. Build with `--build-arg VOICEBOX_STT_MODEL=…` and its
+matching `VOICEBOX_STT_MODEL_REVISION` to bake a different one.
+
+TTS execution providers are chosen explicitly in `tts.py`, with
+`CPUExecutionProvider` kept last — a CUDA image on a host without a usable GPU
+degrades to CPU synthesis rather than failing to start. The providers ONNX
+Runtime actually accepted are logged at startup (`TTS: providers active=…`),
+which is the first thing to check if a GPU build feels slow: it silently drops
+a provider it cannot initialise.
+
+To use it:
 
 ```bash
 docker compose --profile cuda up -d --build   # needs NVIDIA Container Toolkit
