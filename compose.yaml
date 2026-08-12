@@ -50,10 +50,12 @@ services:
       timeout: 5s
       retries: 3
 
-  # Optional GPU STT image. Requires NVIDIA Container Toolkit.
+  # Optional GPU image. Requires NVIDIA Container Toolkit.
   # Usage: docker compose --profile cuda up -d --build
-  # TTS (Piper/Kokoro) remains on CPU. Validate on a real GPU host; CI does not
-  # exercise CUDA inference.
+  # Runs BOTH Whisper (float16) and Kokoro (via onnxruntime-gpu) on the GPU, and
+  # bakes faster-whisper-large-v3 rather than the CPU image's distil-small.en.
+  # Piper, if selected, stays on CPU — it is not an ONNX Runtime engine here.
+  # Validate on a real GPU host; CI does not exercise CUDA inference.
   voicebox-cuda:
     profiles: ["cuda"]
     build:
