@@ -28,7 +28,7 @@ dev = ["pytest==9.1.1", "ruff==0.16.0"]
 # Dockerfile.cuda base image provides. Installing this on a host without that
 # runtime gives an import that cannot create a CUDA session; tts.py handles
 # that by falling back to the CPU provider rather than failing to start.
-gpu = ["onnxruntime-gpu==1.22.0"]
+gpu = ["onnxruntime-gpu==1.28.0"]
 
 [project.scripts]
 voicebox = "voicebox.__main__:main"
