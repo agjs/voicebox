@@ -22,7 +22,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest==9.1.1", "ruff==0.16.0"]
+dev = ["pytest==9.1.1", "ruff==0.16.2"]
 # GPU synthesis. onnxruntime-gpu supersedes the CPU onnxruntime that
 # kokoro-onnx pulls in, and links against CUDA 12 + cuDNN 9 — which is what the
 # Dockerfile.cuda base image provides. Installing this on a host without that
